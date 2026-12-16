@@ -1,34 +1,39 @@
 # claude-meters
 
-Your Claude Code agent can see its own context window and plan limits, as numbers, on every prompt.
+**Your Claude Code agent is flying blind. This gives it instruments.**
 
-```
-📊 METERS: context 330k of 1M = 33% used, 67% free · weekly (.claude, this session) 24% used, 76% free, resets Tue, Dec 22, 3:00 AM CST (as of 2 min ago) · weekly (.claude-work) 100% used, 0% free, LIMIT REACHED, resets Wed, Dec 16, 8:00 AM CST (as of 5 min ago). Details: claude-meters --all. The context ring counts to auto-compact, not to the full window.
-```
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node 18+](https://img.shields.io/badge/node-%3E%3D18-brightgreen) ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![Works in the VS Code panel](https://img.shields.io/badge/VS%20Code%20panel-works-purple)
 
-Claude Code shows these numbers to you: `/usage`, `/context`, the context ring, the weekly banner. It does not show them to the agent. With claude-meters, the agent knows how much room it has before a long task, before a risky step, and before handing work to another account. It works in the VS Code panel, where no status line runs, and it keeps several accounts side by side.
+![claude-meters: the card your agent sees on every prompt, the claude-meters command, and the terminal status line](docs/meters.svg)
 
-## What you get
+Before it starts the big job, your agent now knows how much room it has left.
 
-- **A one-line card on every prompt, session start and compaction** (a Claude Code hook). It gives this session's context (tokens used of the window, % used, % free) and every account's weekly limit (% used, % free, LIMIT REACHED, the reset time, and how old the reading is). It runs in about 0.1 s.
-- **`claude-meters`**, a command any agent or script can run at any time. `--all` lists every session and account; `--json` is for code.
-- **A status line** for terminal sessions: `ctx 330k/1M (33% used) · week 76% free · resets Tue, Dec 22, 3:00 AM CST`.
-- **Several accounts.** Each Claude Code config folder (`~/.claude`, or any `CLAUDE_CONFIG_DIR`) is its own account, read and refreshed on its own.
-- **Honest readings.** Every figure carries its source and its age. An old reading never overwrites a newer one. Right after a compaction, the card says so instead of reporting the old size.
+## The gap
 
-## Install
+| | You | Your agent, without this | Your agent, with this |
+| --- | :---: | :---: | :---: |
+| Context used, as a number | `/context`, the ring | nothing | every prompt |
+| Weekly limit, % left | `/usage`, a banner at 75% | nothing | every prompt |
+| Several accounts side by side | one at a time | nothing | every prompt |
+| How old each reading is | no | no | yes |
 
-Node 18 or newer.
+Claude Code shows you the numbers. It doesn't show them to the one doing the work.
+
+## Why it matters
+
+- **The two-hour refactor that starts at 92% context.** It gets compacted halfway through and loses the thread. With the card, the agent saves its plan first, or splits the job.
+- **The job handed to an account that's already capped.** With the card, it sees `LIMIT REACHED` and the reset time before it sends anything.
+- **The long unattended run that hits the weekly wall at 3 AM.** With the card, it can see the wall coming and land the work cleanly.
+
+## Quick start
+
+**1. Install** (Node 18+, no dependencies):
 
 ```
 npm install -g github:zcoolz/claude-meters
 ```
 
-This gives two commands: `claude-meters` and `claude-meters-statusline`. To run from a clone instead, use `node /path/to/claude-meters/bin/claude-meters.mjs` wherever the examples say `claude-meters`.
-
-## Set up
-
-Add this to `~/.claude/settings.json` for every project, or to a project's `.claude/settings.json` for just that one:
+**2. Add this to `~/.claude/settings.json`** (merge it into your existing `hooks` if you have some):
 
 ```json
 {
@@ -44,26 +49,35 @@ Add this to `~/.claude/settings.json` for every project, or to a project's `.cla
 }
 ```
 
-If you already have a `hooks` section, add these entries to it rather than replacing it. Then, so the agent knows what the card is for, add a line like this to your `CLAUDE.md`:
+Your next prompt carries the card.
+
+**The card goes to your agent, not your screen.** Claude Code adds hook output to the agent's context, and the VS Code panel doesn't show it in the chat, so seeing nothing there is normal. To check it's working, ask your agent "what does your METERS line say?". To see the numbers yourself, run `claude-meters`, or use the status line in a terminal session.
+
+Optionally, tell your agent what the card is for in `CLAUDE.md`:
 
 > Every prompt carries a `📊 METERS` line: this session's context and each account's weekly limit. Read it before long tasks and risky steps; run `claude-meters --all --probe-if-older 30` for detail.
 
-## Use
+## What you get
 
-```
-claude-meters                       this session's context + every account's limits
-claude-meters --all                 every session seen in the last day, every account
-claude-meters --json                machine-readable
-claude-meters --probe-if-older 30   refresh any account's limits older than 30 minutes first
-claude-meters --probe               refresh every account's limits now
-claude-meters --session <id>        a given session
-```
+- **The card,** on every prompt, session start and compaction. It takes about 0.1 s and never makes a prompt wait.
+- **`claude-meters`**, a command any agent or script can run at any time:
 
-Inside Claude Code, "this session" comes from `CLAUDE_CODE_SESSION_ID`, which Claude Code sets for the agent's shell.
+  ```
+  claude-meters                       this session's context + every account's limits
+  claude-meters --all                 every session seen in the last day, every account
+  claude-meters --json                for code
+  claude-meters --probe-if-older 30   refresh any account's limits older than 30 minutes first
+  claude-meters --probe               refresh every account's limits now
+  claude-meters --session <id>        a given session
+  ```
+
+- **A status line** for terminal sessions: `ctx 330k/1M (33% used) · week 76% free · resets Tue, Dec 22, 3:00 AM CST`.
+- **Every account at once.** Each Claude Code config folder (`~/.claude`, or any `CLAUDE_CONFIG_DIR`) is its own account, read and refreshed on its own.
+- **Readings you can trust.** Every figure carries its source and its age. An old reading never overwrites a newer one. Right after a compaction, the card says "just compacted" instead of reporting the old size.
 
 ## Several accounts
 
-An account is a Claude Code config folder. claude-meters finds your own (`CLAUDE_CONFIG_DIR`, or `~/.claude`) and every `~/.claude*` folder that holds sessions. To name them, add others, or turn off automatic refreshes for one, create `~/.claude-meters/accounts.json`:
+claude-meters finds your own account (`CLAUDE_CONFIG_DIR`, or `~/.claude`) and every `~/.claude*` folder that holds sessions. To name them, add others, or stop automatic refreshes for one, create `~/.claude-meters/accounts.json`:
 
 ```json
 {
@@ -77,21 +91,21 @@ An account is a Claude Code config folder. claude-meters finds your own (`CLAUDE
 
 ## How it works
 
-- **Context** comes from the session's own transcript: the last response's input and cache tokens, which is what sits in the window. The window size comes from the status line, which learns it per model. If no terminal session has run the status line yet, set `CLAUDE_METERS_WINDOW` (for example `1000000`).
+- **Context** comes from the session's own transcript: the last response's input and cache tokens, which is exactly what sits in the window. The window size is learned per model from the status line. If no terminal session has run the status line yet, set `CLAUDE_METERS_WINDOW` (for example `1000000`).
 - **Plan limits** come from two places:
-  - **The status line:** in a terminal session, Claude Code hands it `rate_limits` after each response.
-  - **A probe:** one tiny headless Haiku call (`claude -p ok`, no MCP servers, no hooks, not saved), whose stream reports the account's rate-limit state. In our testing the VS Code panel does not run the status line, so a panel session's limits come from the probe.
-- **When the card refreshes:** if an account's reading is more than 30 minutes old, it starts one probe in the background, with a lock so only one runs at a time, and shows the reading it has in the meantime. No prompt waits.
-- **Where readings live:** `~/.claude-meters/` (or `CLAUDE_METERS_DIR`), one file per account and one per session.
+  - **The status line:** in a terminal session, Claude Code hands it the account's rate limits after each response.
+  - **A probe:** one tiny headless Haiku call (`claude -p ok`, no MCP servers, no hooks, not saved), whose stream reports the account's rate-limit state. In our testing the VS Code panel does not run the status line, so in the panel the probe is the only source.
+- **When the card refreshes:** if an account's reading is more than 30 minutes old, it starts one probe in the background, with a lock so only one runs at a time. The card shows the reading it has in the meantime, with its age.
+- **Where readings live:** `~/.claude-meters/` (or `CLAUDE_METERS_DIR`), one small JSON file per account and per session.
 
-## Costs and limits, plainly
+## The fine print, plainly
 
-- **Each probe uses a small amount of that account's plan:** one Haiku call with a one-word answer. At most one per account per 30 minutes, and only while you are sending prompts. On an account that has hit its limit, the call is refused, which costs nothing and still reports the limit. Set `CLAUDE_METERS_PROBE_MIN=off` to stop automatic probes, or another number of minutes, or `"probe": false` for one account.
+- **A probe uses a sliver of that account's plan:** one Haiku call with a one-word answer. At most one per account per 30 minutes, and only while you're sending prompts. On an account that's capped, the call is refused, which costs nothing and still reports the limit. Set `CLAUDE_METERS_PROBE_MIN=off` to stop automatic probes, or `"probe": false` for one account.
 - **The probe depends on an undocumented message** (`rate_limit_event` in Claude Code's stream-json output). It was tested on Claude Code 2.1.332 and 2.1.333. If an update removes it, the probe says "no rate-limit report" rather than guessing.
-- **A status line passes on the session's last response's numbers,** which can be days old in a reopened session. claude-meters stamps every reading with that response's time and shows its age, so check the age before trusting a figure.
+- **Status lines pass on the session's last response's numbers,** which can be days old in a reopened session. claude-meters stamps every reading with that response's time, so you always see its age.
 - **The panel's context ring counts down to auto-compact,** which fires before the window is full. The card's % is of the full window.
 - **Tested on Windows 11** (VS Code panel and CLI) **and Linux** (Node 18). macOS is untested; reports are welcome.
-- **It reads only local files and never reads your credentials.** The probe signs in the way Claude Code always does, from the account's own config folder.
+- **It reads only local files and never touches your credentials.** The probe signs in the way Claude Code always does, from the account's own config folder.
 
 ## Settings
 
@@ -104,4 +118,4 @@ An account is a Claude Code config folder. claude-meters finds your own (`CLAUDE
 
 ## License
 
-MIT
+MIT. Free to use, change and share.

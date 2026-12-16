@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="452" viewBox="0 0 1000 452" role="img" aria-label="claude-meters output: the card your agent sees on every prompt, the claude-meters command, and the terminal status line">
+  <style>
+    .bg { fill: #0d1117; }
+    .bar { fill: #161b22; }
+    .t { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; fill: #e6edf3; }
+    .dim { fill: #8b949e; }
+    .head { fill: #d2a8ff; font-weight: 600; }
+    .ok { fill: #3fb950; }
+    .warn { fill: #f85149; font-weight: 700; }
+    .k { fill: #e3b341; font-weight: 700; }
+    .p { fill: #79c0ff; }
+  </style>
+  <rect class="bg" x="0" y="0" width="1000" height="452" rx="10"/>
+  <rect class="bar" x="0" y="0" width="1000" height="30" rx="10"/>
+  <rect class="bar" x="0" y="20" width="1000" height="10"/>
+  <circle cx="20" cy="15" r="5.5" fill="#f85149"/>
+  <circle cx="38" cy="15" r="5.5" fill="#e3b341"/>
+  <circle cx="56" cy="15" r="5.5" fill="#3fb950"/>
+  <text class="t dim" x="500" y="19" text-anchor="middle">claude-meters</text>
+
+  <text class="t head" x="24" y="58"># what your agent sees on every prompt (one line, wrapped here)</text>
+  <text class="t" x="24" y="82" xml:space="preserve"><tspan class="k">METERS:</tspan> context 330k of 1M = 33% used, <tspan class="ok">67% free</tspan></text>
+  <text class="t" x="24" y="102" xml:space="preserve">  · weekly (personal, this session) 24% used, <tspan class="ok">76% free</tspan>, resets Tue, Dec 22, 3:00 AM CST (as of 2 min ago)</text>
+  <text class="t" x="24" y="122" xml:space="preserve">  · weekly (work) 100% used, 0% free, <tspan class="warn">LIMIT REACHED</tspan>, resets Wed, Dec 16, 8:00 AM CST (as of 5 min ago)</text>
+
+  <text class="t head" x="24" y="166"># what you see when you ask</text>
+  <text class="t" x="24" y="190" xml:space="preserve"><tspan class="p">$</tspan> claude-meters --all</text>
+  <text class="t" x="24" y="212" xml:space="preserve">session 3f1c9a2e-8b7d-4e21-9c55-0a6d2f41b7e3 [.claude] (this session)</text>
+  <text class="t" x="24" y="232" xml:space="preserve">  context: 330,181 of 1,000,000 tokens = 33% used, <tspan class="ok">67% free</tspan>  <tspan class="dim">[transcript, 4 s ago]</tspan></text>
+  <text class="t" x="24" y="252" xml:space="preserve">weekly limit [personal (.claude)]: 24% used, <tspan class="ok">76% free</tspan>, resets Tue, Dec 22, 3:00 AM CST  <tspan class="dim">[probe, 2 min ago]</tspan></text>
+  <text class="t" x="24" y="272" xml:space="preserve">weekly limit [work (.claude-work)]: 100% used, 0% free, <tspan class="warn">LIMIT REACHED</tspan>, resets Wed, Dec 16, 8:00 AM CST  <tspan class="dim">[probe, 5 min ago]</tspan></text>
+  <text class="t" x="24" y="292" xml:space="preserve">5-hour limit [work (.claude-work)]: 0% used, <tspan class="ok">100% free</tspan>, resets Wed, Dec 16, 2:20 AM CST  <tspan class="dim">[probe, 5 min ago]</tspan></text>
+
+  <text class="t head" x="24" y="336"># the status line, in a terminal session</text>
+  <rect x="16" y="352" width="968" height="30" rx="4" fill="#161b22" stroke="#30363d"/>
+  <text class="t" x="28" y="372" xml:space="preserve">ctx 330k/1M (33% used) · week <tspan class="ok">76% free</tspan> · resets Tue, Dec 22, 3:00 AM CST</text>
+
+  <text class="t dim" x="24" y="420">Every reading carries its source and its age. Zero dependencies. MIT.</text>
+</svg>
