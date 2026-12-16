@@ -53,9 +53,48 @@ Your next prompt carries the card.
 
 **The card goes to your agent, not your screen.** Claude Code adds hook output to the agent's context, and the VS Code panel doesn't show it in the chat, so seeing nothing there is normal. To check it's working, ask your agent "what does your METERS line say?". To see the numbers yourself, run `claude-meters`, or use the status line in a terminal session.
 
-Optionally, tell your agent what the card is for in `CLAUDE.md`:
+Then give your agent the habits below.
 
-> Every prompt carries a `📊 METERS` line: this session's context and each account's weekly limit. Read it before long tasks and risky steps; run `claude-meters --all --probe-if-older 30` for detail.
+## How to use it
+
+The numbers only help if your agent acts on them. These are the habits we run every day. Paste the block at the end of this section into your `CLAUDE.md`, and adjust the numbers to taste.
+
+**The context window**
+- **Bank a handoff before the window fills.** At about 85% used, the agent writes a short "where everything is" note to a file: what's running, what's open, the very next step. After the compaction it reads that note first and picks up where it left off.
+- **Don't start a crucial step near the end.** Before a deploy, a migration or any multi-step live change, the agent checks the card. If there isn't room to finish, it banks the handoff first, or splits the job.
+- **Don't quit early either.** A window at 70% still holds a lot of work. Keep going; the card says when it's time to bank.
+- **Plan in window-sized batches.** One checkpoint per window, landed before it fills, beats one giant task cut in half by a compaction.
+
+**The plan limits**
+- **Check before a long unattended run.** A run that hits the weekly wall at 3 AM stops mid-task. If the week won't last, land the work cleanly first.
+- **Route work by account.** Never hand a job to an account showing LIMIT REACHED. The card gives the reset time, so the agent can schedule the job or send it to an account with room.
+- **Pace the week.** Compare the % used with how much of the week is left; the reset time tells you. Running ahead on a heavy day is fine. Running ahead every day isn't.
+
+**Every reading**
+- **Mind the age.** Each figure says how old it is. If it's stale before a big decision, run `claude-meters --probe-if-older 5`.
+- **Report it at every recap.** When the agent stops to report status, it includes the card's numbers, so you see them too. The panel doesn't show you the card.
+
+**A real night.** On the night we published this, our main agent was in the middle of an incident when its card read 91.9% used. It wrote its handoff: what was running, the open queue, the next step. The window compacted four minutes later. Five minutes after that, the agent was back: it read the handoff first and restarted the stopped job as its first move. Nothing in flight was lost. Before the card, the same job meant a screenshot of the context ring every 30 minutes, and a guess from how full it looked.
+
+**Paste into your `CLAUDE.md`:**
+
+```markdown
+## Context and plan limits (claude-meters)
+Every prompt carries a 📊 METERS line: this session's context and each account's
+weekly limit, with each reading's age. Act on it:
+- At about 85% context used, write a handoff to HANDOFF.md: what is running, what is
+  open, the next step. After a compaction, read it first and resume from it.
+- Do not start a deploy, migration or other multi-step live change unless the context
+  left can finish it. Bank the handoff first, or split the work.
+- Below the handoff point, keep working. Do not stop early.
+- Before a long unattended run, check the weekly limit. If it will not last, land the
+  work cleanly before the limit hits.
+- Never hand work to an account showing LIMIT REACHED. Use its reset time, or an
+  account with room.
+- Trust a figure only with its age. If it is old before a decision, run
+  `claude-meters --probe-if-older 5`.
+- At every status recap, include the METERS numbers.
+```
 
 ## What you get
 
