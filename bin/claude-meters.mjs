@@ -20,9 +20,9 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  HOME, METERS_DIR, SESS_DIR, WINDOWS_FILE, readJson, mtime, kTok, fmt, round1, writeAtomic,
+  HOME, METERS_DIR, SESS_DIR, WINDOWS_FILE, readJson, mtime, kTok, fmt, writeAtomic,
   localTime, ago, readStdin, ownConfigDir, isDefaultDir, accountKey, configDirFromTranscript,
-  accounts, labelOf, weeklyFile, scanTranscript, windowRecord, newer, live, limitReached,
+  accounts, labelOf, weeklyFile, scanTranscript, windowRecord, newer, live, limitReached, countTo, pctOf,
 } from '../lib/common.mjs';
 
 const args = process.argv.slice(2);
@@ -65,17 +65,18 @@ function contextFor(id, hint) {
   const rec = readJson(path.join(SESS_DIR, `${id}.json`));
   const tx = findTranscript(id, hint || rec?.transcript_path);
   const scan = tx ? scanTranscript(tx) : null;
-  const account = rec?.account || (tx ? accountKey(configDirFromTranscript(tx) || ownConfigDir()) : accountKey(ownConfigDir()));
+  const dir = configDirFromTranscript(tx) || ownConfigDir();
+  const account = rec?.account || accountKey(dir);
   if (scan?.compacted) return { account, compacted: true, pre_tokens: scan.pre_tokens, observed_at: scan.at, source: 'transcript' };
   if (rec?.context && (!scan || Date.parse(rec.context.observed_at) >= Date.parse(scan.at))) {
-    return { account, ...rec.context, source: 'status line' };
+    const to = countTo(rec.context.window_tokens, rec.model || scan?.model, tx, dir);
+    return { account, ...rec.context, ...to, ...(to.limit_tokens ? pctOf(rec.context.used_tokens, to.limit_tokens) : {}), source: 'status line' };
   }
   if (!scan) return { account, none: true };
   const win = windowFor(rec, scan.model);
-  const pct = win ? (scan.used_tokens / win) * 100 : null;
+  const to = countTo(win, scan.model, tx, dir);
   return {
-    account, used_tokens: scan.used_tokens, window_tokens: win,
-    used_pct: pct == null ? null : round1(pct), free_pct: pct == null ? null : round1(100 - pct),
+    account, used_tokens: scan.used_tokens, window_tokens: win, ...to, ...pctOf(scan.used_tokens, to.limit_tokens),
     observed_at: scan.at, source: 'transcript',
   };
 }
@@ -83,8 +84,8 @@ function contextFor(id, hint) {
 function contextText(c) {
   if (!c || c.none) return 'no response yet';
   if (c.compacted) return `just compacted${c.pre_tokens ? ` (was ${kTok(c.pre_tokens)})` : ''}; the next response gives the new figure`;
-  if (!c.window_tokens) return `${fmt(c.used_tokens)} tokens (window size unknown: set CLAUDE_METERS_WINDOW, or run one terminal session with the status line)`;
-  return `${fmt(c.used_tokens)} of ${fmt(c.window_tokens)} tokens = ${c.used_pct}% used, ${c.free_pct}% free`;
+  if (!c.limit_tokens) return `${fmt(c.used_tokens)} tokens (window size unknown: set CLAUDE_METERS_WINDOW, or run one terminal session with the status line)`;
+  return `${fmt(c.used_tokens)} of ${fmt(c.limit_tokens)} tokens (${c.limit_from}) = ${c.used_pct}% used, ${c.free_pct}% free`;
 }
 
 // ---- Limits --------------------------------------------------------------------
@@ -202,7 +203,7 @@ async function card() {
   const ordered = [...list.filter((a) => a.key === own), ...list.filter((a) => a.key !== own)];
   const parts = [];
   if (c?.compacted || c?.none || !c) parts.push(`context ${contextText(c)}`);
-  else if (c.window_tokens) parts.push(`context ${kTok(c.used_tokens)} of ${kTok(c.window_tokens)} = ${c.used_pct}% used, ${c.free_pct}% free`);
+  else if (c.limit_tokens) parts.push(`context ${kTok(c.used_tokens)} of ${kTok(c.limit_tokens)} (${c.limit_from}) = ${c.used_pct}% used, ${c.free_pct}% free`);
   else parts.push(`context ${kTok(c.used_tokens)} tokens (window unknown)`);
   for (const a of ordered) {
     const { weekly, five_hour: fh } = limitsOf(a);
@@ -216,7 +217,7 @@ async function card() {
     if (fh && (limitReached(fh) || fh.used_pct >= 90)) s += `; 5-hour ${limitText(fh)}`;
     parts.push(s);
   }
-  console.log(`📊 METERS: ${parts.join(' · ')}. Details: claude-meters --all. The context ring counts to auto-compact, not to the full window.`);
+  console.log(`📊 METERS: ${parts.join(' · ')}. Details: claude-meters --all.`);
 }
 
 // ---- Main ------------------------------------------------------------------------

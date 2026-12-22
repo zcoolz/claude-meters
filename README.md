@@ -64,6 +64,7 @@ The numbers only help if your agent acts on them. These are the habits we run ev
 - **Don't start a crucial step near the end.** Before a deploy, a migration or any multi-step live change, the agent checks the card. If there isn't room to finish, it banks the handoff first, or splits the job.
 - **Don't quit early either.** A window at 70% still holds a lot of work. Keep going; the card says when it's time to bank.
 - **Plan in window-sized batches.** One checkpoint per window, landed before it fills, beats one giant task cut in half by a compaction.
+- **Check the size when you change models.** Claude Code saves the auto-compact size per model, and a model you have never set runs on "auto". On December 22, 2026, "auto" for Opus 5.6 was 400k of its 1M window. `/autocompact` shows yours; `/autocompact 1m` sets it.
 
 **The plan limits**
 - **Check before a long unattended run.** A run that hits the weekly wall at 3 AM stops mid-task. If the week won't last, land the work cleanly first.
@@ -131,6 +132,7 @@ claude-meters finds your own account (`CLAUDE_CONFIG_DIR`, or `~/.claude`) and e
 ## How it works
 
 - **Context** comes from the session's own transcript: the last response's input and cache tokens, which is exactly what sits in the window. The window size is learned per model from the status line. If no terminal session has run the status line yet, set `CLAUDE_METERS_WINDOW` (for example `1000000`).
+- **What the % counts to** is the point where your agent really loses its context: the auto-compact size, when that is smaller than the window. The card names its source: `CLAUDE_CODE_AUTO_COMPACT_WINDOW` if it is set, else the size saved for this model (`/autocompact`), else the last automatic compaction this model ran in this conversation, else the full window.
 - **Plan limits** come from two places:
   - **The status line:** in a terminal session, Claude Code hands it the account's rate limits after each response.
   - **A probe:** one tiny headless Haiku call (`claude -p ok`, no MCP servers, no hooks, not saved), whose stream reports the account's rate-limit state. In our testing the VS Code panel does not run the status line, so in the panel the probe is the only source.
@@ -142,7 +144,7 @@ claude-meters finds your own account (`CLAUDE_CONFIG_DIR`, or `~/.claude`) and e
 - **A probe uses a sliver of that account's plan:** one Haiku call with a one-word answer. At most one per account per 30 minutes, and only while you're sending prompts. On an account that's capped, the call is refused, which costs nothing and still reports the limit. Set `CLAUDE_METERS_PROBE_MIN=off` to stop automatic probes, or `"probe": false` for one account.
 - **The probe depends on an undocumented message** (`rate_limit_event` in Claude Code's stream-json output). It was tested on Claude Code 2.1.332 and 2.1.333. If an update removes it, the probe says "no rate-limit report" rather than guessing.
 - **Status lines pass on the session's last response's numbers,** which can be days old in a reopened session. claude-meters stamps every reading with that response's time, so you always see its age.
-- **The panel's context ring counts down to auto-compact,** which fires before the window is full. The card's % is of the full window.
+- **Auto-compact fires a little before its size.** In our sessions it fired about 30k tokens early: near 368k for a size of 400k, near 970k for 1M. A handoff at 85% leaves room for that.
 - **Tested on Windows 11** (VS Code panel and CLI) **and Linux** (Node 18). macOS is untested; reports are welcome.
 - **It reads only local files and never touches your credentials.** The probe signs in the way Claude Code always does, from the account's own config folder.
 

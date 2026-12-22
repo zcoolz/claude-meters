@@ -17,7 +17,7 @@ import path from 'node:path';
 import {
   SESS_DIR, WINDOWS_FILE, readJson, writeAtomic, readStdin, round1, kTok, localTime,
   ownConfigDir, accountKey, configDirFromTranscript, scanTranscript, weeklyFile,
-  windowRecord, newer, live, limitReached,
+  windowRecord, newer, live, limitReached, countTo, pctOf,
 } from '../lib/common.mjs';
 
 try {
@@ -68,7 +68,12 @@ try {
   }
 
   const parts = [];
-  if (context) parts.push(`ctx ${kTok(context.used_tokens)}${size ? `/${kTok(size)}` : ''}${context.used_pct != null ? ` (${context.used_pct}% used)` : ''}`);
+  if (context) {
+    // The same end point as the card: auto-compact when its size is known, else the window.
+    const { limit_tokens: limit } = countTo(size, model, j.transcript_path, configDirFromTranscript(j.transcript_path) || ownConfigDir());
+    const p = limit ? pctOf(context.used_tokens, limit).used_pct : context.used_pct;
+    parts.push(`ctx ${kTok(context.used_tokens)}${limit ? `/${kTok(limit)}` : ''}${p != null ? ` (${p}% used)` : ''}`);
+  }
   if (weekly) {
     const old = Date.now() - Date.parse(weekly.observed_at) > 3600000 ? ` (OLD: as of ${localTime(weekly.observed_at)})` : '';
     const hit = limitReached(weekly) ? ' LIMIT REACHED' : '';

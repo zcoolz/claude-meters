@@ -13,6 +13,9 @@
     "README.md",
     "LICENSE"
   ],
+  "scripts": {
+    "test": "node --test test/auto-compact.test.mjs"
+  },
   "engines": {
     "node": ">=18"
   },

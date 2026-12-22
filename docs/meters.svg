@@ -19,14 +19,14 @@
   <text class="t dim" x="500" y="19" text-anchor="middle">claude-meters</text>
 
   <text class="t head" x="24" y="58"># what your agent sees on every prompt (one line, wrapped here)</text>
-  <text class="t" x="24" y="82" xml:space="preserve"><tspan class="k">METERS:</tspan> context 330k of 1M = 33% used, <tspan class="ok">67% free</tspan></text>
+  <text class="t" x="24" y="82" xml:space="preserve"><tspan class="k">METERS:</tspan> context 330k of 1M (the saved auto-compact size) = 33% used, <tspan class="ok">67% free</tspan></text>
   <text class="t" x="24" y="102" xml:space="preserve">  · weekly (personal, this session) 24% used, <tspan class="ok">76% free</tspan>, resets Tue, Dec 22, 3:00 AM CST (as of 2 min ago)</text>
   <text class="t" x="24" y="122" xml:space="preserve">  · weekly (work) 100% used, 0% free, <tspan class="warn">LIMIT REACHED</tspan>, resets Wed, Dec 16, 8:00 AM CST (as of 5 min ago)</text>
 
   <text class="t head" x="24" y="166"># what you see when you ask</text>
   <text class="t" x="24" y="190" xml:space="preserve"><tspan class="p">$</tspan> claude-meters --all</text>
   <text class="t" x="24" y="212" xml:space="preserve">session 3f1c9a2e-8b7d-4e21-9c55-0a6d2f41b7e3 [.claude] (this session)</text>
-  <text class="t" x="24" y="232" xml:space="preserve">  context: 330,181 of 1,000,000 tokens = 33% used, <tspan class="ok">67% free</tspan>  <tspan class="dim">[transcript, 4 s ago]</tspan></text>
+  <text class="t" x="24" y="232" xml:space="preserve">  context: 330,181 of 1,000,000 tokens (the saved auto-compact size) = 33% used, <tspan class="ok">67% free</tspan>  <tspan class="dim">[transcript, 4 s ago]</tspan></text>
   <text class="t" x="24" y="252" xml:space="preserve">weekly limit [personal (.claude)]: 24% used, <tspan class="ok">76% free</tspan>, resets Tue, Dec 22, 3:00 AM CST  <tspan class="dim">[probe, 2 min ago]</tspan></text>
   <text class="t" x="24" y="272" xml:space="preserve">weekly limit [work (.claude-work)]: 100% used, 0% free, <tspan class="warn">LIMIT REACHED</tspan>, resets Wed, Dec 16, 8:00 AM CST  <tspan class="dim">[probe, 5 min ago]</tspan></text>
   <text class="t" x="24" y="292" xml:space="preserve">5-hour limit [work (.claude-work)]: 0% used, <tspan class="ok">100% free</tspan>, resets Wed, Dec 16, 2:20 AM CST  <tspan class="dim">[probe, 5 min ago]</tspan></text>
